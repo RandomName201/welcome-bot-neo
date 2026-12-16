@@ -66,11 +66,10 @@ When a post or comment is submitted, the bot runs through the following pipeline
 ### Rules Source
 | App Settings → Keyword rules (YAML) | Active Rules Source |
 |---|---|
-| **Empty** *(default)* | Central wiki: `r/<Wiki Subreddit>/wiki/welcomebot/rules` *(default: `r/FreeThoughtIndia`)* |
+| **Empty** *(default)* | Central wiki: `r/<Wiki Subreddit>/wiki/welcomebot/rules` |
 | **Filled** | Local subreddit settings only (the central wiki is ignored) |
 
 * **Wiki formatting:** The wiki page may contain plain YAML, a ```` ```yaml ```` fenced block, or a 4-space indented Reddit code block.
-* **Caching:** Wiki rules are cached in Redis for **10 minutes**. If the wiki is unreachable, the bot continues using the last valid cached copy.
 
 ### Message & Setting Precedence
 When resolving templates, subjects, and footers, the bot uses the highest-priority definition available:
@@ -202,7 +201,7 @@ Keys can be a single subreddit (`mysub`) or comma-separated (`"subone, subtwo"`)
 
 ## Common Recipes & Examples
 
-### 1. Single-Subreddit Setup: Welcome New Users + Recommend Subreddits on Every Post
+### 1. Single-Subreddit Setup: Welcome New Users
 Set **First post actions** and **Every post actions** to `Comment` in App Settings, then use this YAML:
 
 ```yaml
@@ -217,27 +216,6 @@ subreddits:
       {{#if first_post}}Welcome u/{{username}} to r/{{subreddit}}! Thanks for joining the community.
 
       {{/if}}{{keywords}}
-
-    # Disable all other shared groups from a network wiki (if using one)
-    replace_groups: true
-
-    groups:
-      - id: topic_recommendations
-        events: [first_post, every_post]
-        channels: [comment]
-        match_in: [title, body, flair]
-        prefix: "Related communities you might enjoy: "
-        separator: ", "
-        last_separator: " and "
-        suffix: "."
-        max_items: 3
-        rules:
-          - keywords: [python, javascript, coding, developer]
-            text: r/indiadevelopers
-          - keywords: [bengaluru, bangalore, blr]
-            text: r/bengaluru_speaks
-          - flair: [Politics, News]
-            text: r/indian_politics
 ```
 
 ### 2. Unconditional Recommendation on Every Post (No Keywords Needed)
